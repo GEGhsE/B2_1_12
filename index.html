@@ -1042,6 +1042,26 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 .dnd-poly-drag-image{opacity:.5 !important;}
 .dnd-poly-drag-image.dnd-poly-snapback{transition-property:transform,-webkit-transform !important;transition-duration:250ms !important;transition-timing-function:ease-out !important;}
 </style>
+<script>
+/* 다른 주소(깃허브 등)에서 열려도 막히지 않는 통로 */
+window.__gasJsonp = function (url, timeoutMs) {
+  return new Promise(function (resolve) {
+    if (!url) { resolve(null); return; }
+    var cb = '__soCb' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+    var s = document.createElement('script');
+    var done = false;
+    function cleanup() {
+      try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+      if (s.parentNode) s.parentNode.removeChild(s);
+    }
+    window[cb] = function (d) { if (done) return; done = true; cleanup(); resolve(d); };
+    s.onerror = function () { if (done) return; done = true; cleanup(); resolve(null); };
+    setTimeout(function () { if (done) return; done = true; cleanup(); resolve(null); }, timeoutMs || 12000);
+    s.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'callback=' + cb;
+    document.body.appendChild(s);
+  });
+};
+</script>
 </head>
 <body>
 <div id="root"></div>
@@ -5773,8 +5793,9 @@ const App = () => {
         return;
       }
       try {
-        const res = await fetch(window.GAS_API_URL);
-        const data = await res.json();
+        // 막히지 않는 통로로 먼저 요청하고, 안 되면 예전 방식으로 재시도합니다.
+        let data = await window.__gasJsonp(window.GAS_API_URL);
+        if (!data) { const res = await fetch(window.GAS_API_URL); data = await res.json(); }
         const sts = data.students?.length ? data.students : defaultStudents;
         setStudents(sts);
         setSelectedStudent(sts[0]);
@@ -5799,8 +5820,9 @@ const App = () => {
       return;
     }
     try {
-      const res = await fetch(window.GAS_API_URL);
-      const data = await res.json();
+      // 막히지 않는 통로로 먼저 요청하고, 안 되면 예전 방식으로 재시도합니다.
+      let data = await window.__gasJsonp(window.GAS_API_URL);
+      if (!data) { const res = await fetch(window.GAS_API_URL); data = await res.json(); }
       const sts = data.students?.length ? data.students : defaultStudents;
       setStudents(sts);
       setSelectedStudent(sts[0]);
